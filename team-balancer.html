@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор команд</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #151922;
+            --bg-card: #1c212e;
+            --accent: #00d9ff;
+            --accent-glow: rgba(0, 217, 255, 0.3);
+            --text-primary: #e8edf4;
+            --text-secondary: #8b95a8;
+            --border: #2a3041;
+            --success: #00ff88;
+            --error: #ff3366;
+            --team1: #ff6b35;
+            --team2: #4ecdc4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .player-list {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .player-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .player-item:active {
+            transform: scale(0.98);
+        }
+
+        .player-item input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .player-item input[type="checkbox"]:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .player-item input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--bg-primary);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .player-item input[type="text"] {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .player-item input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .player-item input[type="number"] {
+            width: 60px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 6px;
+            border-radius: 6px;
+            font-size: 15px;
+            text-align: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .player-item input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .controls {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-group label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .control-group input[type="number"] {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .control-group input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            color: var(--bg-primary);
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 16px rgba(0, 217, 255, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .result {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .team {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+        }
+
+        .team.team1 {
+            border-left-color: var(--team1);
+        }
+
+        .team.team2 {
+            border-left-color: var(--team2);
+        }
+
+        .team-header {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .team.team1 .team-header {
+            color: var(--team1);
+        }
+
+        .team.team2 .team-header {
+            color: var(--team2);
+        }
+
+        .team-members {
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .stats {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .stat.team1 .stat-value {
+            color: var(--team1);
+        }
+
+        .stat.team2 .stat-value {
+            color: var(--team2);
+        }
+
+        .stat.diff .stat-value {
+            color: var(--success);
+        }
+
+        .error-message {
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        /* Scrollbar styling */
+        .player-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .player-list::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 3px;
+        }
+
+        .player-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .player-list::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Генератор команд</h1>
+            <div class="subtitle">Збалансоване формування груп</div>
+        </header>
+
+        <div class="player-list" id="playerList"></div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="deltaInput">Допустимий розбіг (Δ):</label>
+                <input type="number" id="deltaInput" value="1" min="0" step="0.1">
+            </div>
+            <button class="generate-btn" id="generateBtn">Згенерувати команди</button>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // Ініціалізація списку гравців
+        function initializePlayerList() {
+            const playerList = document.getElementById('playerList');
+            
+            // Список гравців з іменами та ваговими коефіцієнтами
+            const players = [
+                { name: 'Король Артур', weight: 6.0 },
+                { name: 'Медуза', weight: 8.0 },
+                { name: 'Синдбанд', weight: 7.0 },
+                { name: 'Аліса', weight: 6.5 },
+                { name: 'Ененга', weight: 7.0 },
+                { name: 'Кривава Мері', weight: 6.0 },
+                { name: 'Манкі Кінг', weight: 9.0 },
+                { name: 'Ахілес', weight: 8.5 },
+                { name: 'Дракула', weight: 7.0 },
+                { name: 'Джекіл і Гайд', weight: 5.0 },
+                { name: 'Неведимец', weight: 7.0 },
+                { name: 'Шерлок Голмс', weight: 8.5 },
+                { name: 'Шексіпр', weight: 8.5 },
+                { name: 'Сестри-відьми', weight: 6.0 },
+                { name: 'Гамлет', weight: 6.0 },
+                { name: 'Титанія', weight: 8.0 },
+                { name: 'Джил Трент', weight: 6.0 },
+                { name: 'Різдвяна Енні', weight: 8.0 },
+                { name: 'Золотокрил', weight: 9.0 },
+                { name: 'Тесла', weight: 7.0 },
+                { name: 'Ода Нобунага', weight: 8.5 },
+                { name: 'Томое Годзен', weight: 7.5 },
+                { name: 'Гудіні', weight: 8.0 },
+                { name: 'Джин', weight: 9.5 },
+                { name: 'Червона Шапочка', weight: 8.5 },
+                { name: 'Беовульф', weight: 7.5 },
+                { name: 'Робін Гуд', weight: 5.0 },
+                { name: 'Бігфут', weight: 9.5 },
+                { name: 'Йеннефер і Трісс', weight: 8.5 },
+                { name: 'Філіппа', weight: 8.0 },
+                { name: 'Ередін', weight: 5.5 },
+                { name: 'Відьмак', weight: 9.5 },
+                { name: 'Лєший', weight: 5.0 },
+                { name: 'Цирі', weight: 6.5 },
+                { name: 'Пандора', weight: 7.0 },
+                { name: 'Локі', weight: 7.0 },
+                { name: 'Чупакабра', weight: 7.0 },
+                { name: 'Чорна Борода', weight: 7.0 }
+            ];
+            
+            for (let i = 0; i < players.length; i++) {
+                const playerItem = document.createElement('div');
+                playerItem.className = 'player-item';
+                
+                // Перші 28 чекбоксів активні, решта неактивні
+                const isChecked = i < 28 ? 'checked' : '';
+                
+                playerItem.innerHTML = `
+                    <input type="checkbox" id="player${i + 1}" data-index="${i + 1}" ${isChecked}>
+                    <input type="text" value="${players[i].name}" data-index="${i + 1}">
+                    <input type="number" value="${players[i].weight}" min="0" step="0.1" data-index="${i + 1}">
+                `;
+                
+                playerList.appendChild(playerItem);
+            }
+        }
+
+        // Отримання активних гравців
+        function getActivePlayers() {
+            const players = [];
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            
+            checkboxes.forEach((checkbox, index) => {
+                if (checkbox.checked) {
+                    const nameInput = document.querySelector(`input[type="text"][data-index="${index + 1}"]`);
+                    const weightInput = document.querySelector(`input[type="number"][data-index="${index + 1}"]`);
+                    
+                    const name = nameInput.value.trim() || `Гравець ${index + 1}`;
+                    const weight = parseFloat(weightInput.value) || 0;
+                    
+                    players.push({
+                        name: name,
+                        weight: weight,
+                        originalIndex: index
+                    });
+                }
+            });
+            
+            return players;
+        }
+
+        // Випадковий вибір елементів з масиву без повторень
+        function getRandomItems(array, count) {
+            const shuffled = [...array];
+            const result = [];
+            
+            for (let i = 0; i < count && shuffled.length > 0; i++) {
+                const randomIndex = Math.floor(Math.random() * shuffled.length);
+                result.push(shuffled[randomIndex]);
+                shuffled.splice(randomIndex, 1);
+            }
+            
+            return result;
+        }
+
+        // Обчислення суми ваг
+        function calculateTotalWeight(players) {
+            return players.reduce((sum, player) => sum + player.weight, 0);
+        }
+
+        // Основний алгоритм генерації команд
+        function generateTeams(players, delta, maxIterations = 1000) {
+            let iteration = 0;
+            
+            while (iteration < maxIterations) {
+                // Випадковий вибір 2 гравців для команди 1
+                const team1 = getRandomItems(players, 2);
+                
+                // Створюємо список гравців без тих, що вже в команді 1
+                const remainingPlayers = players.filter(p => 
+                    !team1.some(t => t.originalIndex === p.originalIndex)
+                );
+                
+                // Випадковий вибір 2 гравців для команди 2 з решти
+                const team2 = getRandomItems(remainingPlayers, 2);
+                
+                // Обчислюємо суми ваг
+                const t1 = calculateTotalWeight(team1);
+                const t2 = calculateTotalWeight(team2);
+                const diff = Math.abs(t1 - t2);
+                
+                // Перевіряємо умову балансу
+                if (diff <= delta) {
+                    return {
+                        success: true,
+                        team1: team1,
+                        team2: team2,
+                        t1: t1,
+                        t2: t2,
+                        diff: diff,
+                        iterations: iteration + 1
+                    };
+                }
+                
+                iteration++;
+            }
+            
+            return {
+                success: false,
+                iterations: maxIterations
+            };
+        }
+
+        // Відображення результату
+        function displayResult(result) {
+            const resultDiv = document.getElementById('result');
+            
+            if (!result.success) {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        ❌ Не вдалося знайти збалансовані команди за ${result.iterations} спроб.<br>
+                        Спробуйте збільшити допустимий розбіг Δ.
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="result-title">✅ Команди сформовано (${result.iterations} ${getIterationsText(result.iterations)})</div>
+                    
+                    <div class="team team1">
+                        <div class="team-header">Команда 1</div>
+                        <div class="team-members">
+                            ${result.team1.map(p => p.name).join(', ')}
+                        </div>
+                    </div>
+                    
+                    <div class="team team2">
+                        <div class="team-header">Команда 2</div>
+                        <div class="team-members">
+                            ${result.team2.map(p => p.name).join(', ')}
+                        </div>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat team1">
+                            <div class="stat-label">Сума 1</div>
+                            <div class="stat-value">${result.t1.toFixed(1)}</div>
+                        </div>
+                        <div class="stat team2">
+                            <div class="stat-label">Сума 2</div>
+                            <div class="stat-value">${result.t2.toFixed(1)}</div>
+                        </div>
+                        <div class="stat diff">
+                            <div class="stat-label">Різниця</div>
+                            <div class="stat-value">${result.diff.toFixed(1)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            resultDiv.classList.add('show');
+        }
+
+        // Допоміжна функція для правильного відмінювання слова "спроба"
+        function getIterationsText(n) {
+            const lastDigit = n % 10;
+            const lastTwoDigits = n % 100;
+            
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+                return 'спроб';
+            }
+            if (lastDigit === 1) {
+                return 'спроба';
+            }
+            if (lastDigit >= 2 && lastDigit <= 4) {
+                return 'спроби';
+            }
+            return 'спроб';
+        }
+
+        // Обробник кнопки генерації
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            const players = getActivePlayers();
+            
+            if (players.length < 4) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        ⚠️ Виберіть принаймні 4 гравці для формування команд.
+                    </div>
+                `;
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            const delta = parseFloat(document.getElementById('deltaInput').value) || 0;
+            const result = generateTeams(players, delta);
+            
+            displayResult(result);
+        });
+
+        // Ініціалізація при завантаженні сторінки
+        initializePlayerList();
+    </script>
+</body>
+</html>
